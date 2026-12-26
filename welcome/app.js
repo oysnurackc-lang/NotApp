@@ -37,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Pantalla de inicio de sesión próximamente');
   });
 
+  // Navegación a la pantalla de registro
   btnRegister.addEventListener('click', () => {
-    showToast('Pantalla de registro próximamente');
+    window.location.href = '../register/index.html';
   });
 });
