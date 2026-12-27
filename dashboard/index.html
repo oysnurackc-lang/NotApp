@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel — NotApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../shared/theme.js"></script>
+</head>
+<body>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <a class="brand" href="../welcome/index.html" aria-label="NotApp">
+      <svg class="brand-mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="20" height="20" rx="5"></rect>
+        <path d="M9 18V10l10 8V10"></path>
+      </svg>
+      <span>NotApp</span>
+    </a>
+
+    <div class="top-actions">
+      <div class="user-chip" id="userChip" hidden>
+        <span class="user-avatar" id="chipInitials" aria-hidden="true">NA</span>
+        <div class="user-meta">
+          <span class="user-name" id="chipName">Cargando...</span>
+          <span class="user-sub" id="chipSub">Ceao · Sección</span>
+        </div>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema claro u oscuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button class="btn-ghost" id="btnSignOut" type="button">
+        <span>Salir</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <path d="M16 17l5-5-5-5"></path>
+          <path d="M21 12H9"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wip-layout">
+    <section class="wip-card reveal" aria-labelledby="wipTitle">
+      <div class="wip-badge">
+        <span class="pulse-dot"></span>
+        <span>Work in progress</span>
+      </div>
+
+      <h1 id="wipTitle">Tu espacio de NotApp está en construcción</h1>
+      <p class="wip-lead" id="wipLead">
+        La autenticación y tu perfil ya están conectados. Aquí integraremos la agenda, las notas, el calendario y los avisos de prioridad.
+      </p>
+
+      <div class="modules-preview" aria-hidden="true">
+        <div class="module-tile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+            <path d="M14 3v6h6M8 13h8M8 17h5"></path>
+          </svg>
+          <span>Notas</span>
+        </div>
+
+        <div class="module-tile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <path d="M16 2v4M8 2v4M3 10h18"></path>
+          </svg>
+          <span>Calendario</span>
+        </div>
+
+        <div class="module-tile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Prioridades</span>
+        </div>
+      </div>
+
+      <div class="profile-summary" id="profileSummary" hidden>
+        <dl>
+          <div>
+            <dt>Correo</dt>
+            <dd id="summaryEmail">—</dd>
+          </div>
+          <div>
+            <dt>Sección</dt>
+            <dd id="summarySection">—</dd>
+          </div>
+          <div>
+            <dt>Fábrica</dt>
+            <dd id="summaryFactory">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="status-box" id="statusBox" role="status" aria-live="polite">
+        Verificando sesión con Firebase...
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

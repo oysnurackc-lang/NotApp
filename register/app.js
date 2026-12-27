@@ -210,11 +210,7 @@ profileForm.addEventListener('submit', async (event) => {
       { merge: true }
     );
 
-    setBoxStatus(
-      profileStatusBox,
-      `Perfil guardado en users/${authenticatedUser.uid}/profile/data. Próximamente irás a la pantalla principal.`,
-      'success'
-    );
+    window.location.href = '../dashboard/index.html';
   } catch {
     setBoxStatus(profileStatusBox, 'No se pudo guardar el perfil en Firestore. Revisa las reglas de seguridad.', 'error');
   } finally {

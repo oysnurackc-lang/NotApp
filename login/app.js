@@ -102,10 +102,7 @@ btnOutlookLogin.addEventListener('click', async () => {
       idCardPanel.hidden = false;
       authLayout.setAttribute('data-state', 'authenticated');
 
-      setStatus(
-        `Sesión iniciada como ${user.email}. Próximamente te llevaremos a la pantalla principal.`,
-        'success'
-      );
+      window.location.href = '../dashboard/index.html';
     } else {
       idCardPanel.hidden = true;
       authLayout.setAttribute('data-state', 'idle');
