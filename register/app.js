@@ -1,4 +1,4 @@
-import { signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { doc, getDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { auth, createOutlookProvider, db } from '../shared/firebase-config.js';
 
@@ -71,11 +71,6 @@ function getSelectedRadioValue(name) {
   return checked ? checked.value : '';
 }
 
-function setSelectedRadioValue(name, value) {
-  const input = profileForm.querySelector(`input[name="${name}"][value="${value}"]`);
-  if (input) input.checked = true;
-}
-
 function syncLiveCard() {
   const rawName = fullNameInput.value.trim();
   const section = getSelectedRadioValue('section');
@@ -127,6 +122,27 @@ btnOutlookRegister.addEventListener('click', async () => {
       throw new Error('MISSING_EMAIL');
     }
 
+    // Comprobar si ya existe un perfil completado para este usuario
+    const profileDocRef = doc(db, 'users', user.uid, 'profile', 'data');
+    const existingProfileSnap = await getDoc(profileDocRef);
+
+    if (existingProfileSnap.exists()) {
+      const existingData = existingProfileSnap.data();
+      const isComplete = Boolean(
+        existingData?.fullName && existingData?.section && existingData?.factory
+      );
+
+      if (isComplete) {
+        await signOut(auth);
+        setBoxStatus(
+          verifyStatusBox,
+          `El correo ${user.email} ya tiene una cuenta registrada. Pulsa "Iniciar sesión" abajo para acceder.`,
+          'error'
+        );
+        return;
+      }
+    }
+
     authenticatedUser = user;
 
     const userDocRef = doc(db, 'users', user.uid);
@@ -144,15 +160,7 @@ btnOutlookRegister.addEventListener('click', async () => {
       { merge: true }
     );
 
-    const profileDocRef = doc(db, 'users', user.uid, 'profile', 'data');
-    const existingProfileSnap = await getDoc(profileDocRef);
-
-    if (existingProfileSnap.exists()) {
-      const data = existingProfileSnap.data();
-      fullNameInput.value = data.fullName || user.displayName || '';
-      if (data.section) setSelectedRadioValue('section', data.section);
-      if (data.factory) setSelectedRadioValue('factory', data.factory);
-    } else if (user.displayName) {
+    if (user.displayName) {
       fullNameInput.value = user.displayName;
     }
 
