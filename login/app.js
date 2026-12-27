@@ -1,21 +1,11 @@
-import { signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { doc, getDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { auth, createOutlookProvider, db } from '../shared/firebase-config.js';
 
 const themeToggle = document.getElementById('themeToggle');
 const cursorGlow = document.getElementById('cursorGlow');
-const authLayout = document.getElementById('authLayout');
 const btnOutlookLogin = document.getElementById('btnOutlookLogin');
 const statusBox = document.getElementById('statusBox');
-const completeProfileCta = document.getElementById('completeProfileCta');
-
-const idCardPanel = document.getElementById('idCardPanel');
-const cardInitials = document.getElementById('cardInitials');
-const cardName = document.getElementById('cardName');
-const cardEmail = document.getElementById('cardEmail');
-const cardSection = document.getElementById('cardSection');
-const cardFactory = document.getElementById('cardFactory');
-const btnSignOut = document.getElementById('btnSignOut');
 
 function setStatus(message, variant = 'info') {
   statusBox.hidden = false;
@@ -37,13 +27,6 @@ document.addEventListener('mouseleave', () => {
   cursorGlow.style.opacity = '0';
 });
 
-function getInitials(name) {
-  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'NA';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 function mapAuthError(code) {
   switch (code) {
     case 'auth/popup-closed-by-user':
@@ -59,7 +42,6 @@ function mapAuthError(code) {
 
 btnOutlookLogin.addEventListener('click', async () => {
   btnOutlookLogin.disabled = true;
-  completeProfileCta.hidden = true;
   setStatus('Conectando con Outlook...', 'info');
 
   try {
@@ -90,25 +72,11 @@ btnOutlookLogin.addEventListener('click', async () => {
     const profileSnap = await getDoc(profileDocRef);
 
     if (profileSnap.exists()) {
-      const profile = profileSnap.data();
-      const displayName = profile.fullName || user.displayName || 'Usuario';
-
-      cardInitials.textContent = getInitials(displayName);
-      cardName.textContent = displayName;
-      cardEmail.textContent = profile.email || user.email;
-      cardSection.textContent = profile.section || '—';
-      cardFactory.textContent = profile.factory || '—';
-
-      idCardPanel.hidden = false;
-      authLayout.setAttribute('data-state', 'authenticated');
-
+      setStatus(`Sesión iniciada como ${user.email}. Redirigiendo...`, 'success');
       window.location.href = '../dashboard/index.html';
     } else {
-      idCardPanel.hidden = true;
-      authLayout.setAttribute('data-state', 'idle');
-      completeProfileCta.hidden = false;
       setStatus(
-        `Sesión iniciada con ${user.email}, pero aún no hay perfil guardado en users/${user.uid}/profile/data.`,
+        `Sesión iniciada con ${user.email}, pero no se encontró un perfil completo. Usa "Registrarse" abajo para crearlo.`,
         'info'
       );
     }
@@ -121,11 +89,4 @@ btnOutlookLogin.addEventListener('click', async () => {
   } finally {
     btnOutlookLogin.disabled = false;
   }
-});
-
-btnSignOut.addEventListener('click', async () => {
-  await signOut(auth);
-  idCardPanel.hidden = true;
-  authLayout.setAttribute('data-state', 'idle');
-  setStatus('Sesión cerrada.', 'info');
 });
