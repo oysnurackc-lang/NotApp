@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Acciones provisionales de los botones
   btnLogin.addEventListener('click', () => {
-    showToast('Pantalla de inicio de sesión próximamente');
+    window.location.href = '../login/index.html';
   });
 
   // Navegación a la pantalla de registro
