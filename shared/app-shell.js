@@ -89,7 +89,7 @@ export function mountAppShell(activeAppId, container = document.getElementById('
 
   container.innerHTML = `
     <div class="rail-group">
-      <a href="../dashboard/index.html" class="rail-item rail-brand" data-tooltip="Inicio (Dashboard)" aria-label="Volver al dashboard">
+      <a href="../dashboard/index.html" class="rail-item rail-brand" data-tooltip="Inicio" aria-label="Volver al dashboard">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="4" width="20" height="20" rx="5"></rect>
           <path d="M9 18V10l10 8V10"></path>

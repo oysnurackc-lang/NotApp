@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notas — NotApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <link rel="stylesheet" href="../shared/app-shell.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../shared/theme.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appRail"></aside>
+
+    <main class="app-main notes-workspace">
+      <!-- Columna izquierda: buscador, desplegable de filtros y listado -->
+      <section class="notes-sidebar" aria-label="Listado de notas">
+        <div class="sidebar-top">
+          <div>
+            <p class="eyebrow">Módulo</p>
+            <h1>Notas</h1>
+          </div>
+          <button class="btn-primary" id="btnNewNote" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>Nueva</span>
+          </button>
+        </div>
+
+        <div class="search-row">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Buscar por título..."
+            autocomplete="off"
+          />
+          <button
+            class="btn-filter-toggle"
+            id="btnToggleFilters"
+            type="button"
+            aria-expanded="false"
+            aria-controls="filtersPanel"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M7 12h10M10 18h4"></path>
+            </svg>
+            <span>Filtros</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Desplegable de filtros (oculto al inicio) -->
+        <div class="filters-panel" id="filtersPanel" hidden>
+          <div class="filter-grid">
+            <label class="mini-field">
+              <span>Carpeta / Estado</span>
+              <select id="filterStatus">
+                <option value="active">Activas</option>
+                <option value="completed">Finalizadas (1 año)</option>
+                <option value="all">Todas</option>
+              </select>
+            </label>
+
+            <label class="mini-field">
+              <span>Ordenar por</span>
+              <select id="sortBy">
+                <option value="updatedAt_desc">Fecha (recientes)</option>
+                <option value="updatedAt_asc">Fecha (antiguas)</option>
+                <option value="priority_desc">Prioridad (5 → 1)</option>
+                <option value="priority_asc">Prioridad (1 → 5)</option>
+                <option value="dueDate_asc">Fecha estimada</option>
+              </select>
+            </label>
+
+            <label class="mini-field">
+              <span>Demanda</span>
+              <select id="filterDemand">
+                <option value="">Todas</option>
+                <option value="Dirección">Dirección</option>
+                <option value="Producción">Producción</option>
+                <option value="Logística">Logística</option>
+                <option value="Calidad">Calidad</option>
+                <option value="Financiero">Financiero</option>
+                <option value="Compras">Compras</option>
+                <option value="Comercial">Comercial</option>
+              </select>
+            </label>
+
+            <label class="mini-field" id="filterSubdemandWrap" hidden>
+              <span>Subclasificación</span>
+              <select id="filterSubdemand" disabled>
+                <option value="">Todas</option>
+                <option value="Ceao1">Ceao1</option>
+                <option value="Ceao2">Ceao2</option>
+                <option value="Leyma">Leyma</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Proyectos">Proyectos</option>
+                <option value="Inversiones">Inversiones</option>
+              </select>
+            </label>
+
+            <label class="mini-field">
+              <span>Clasificación</span>
+              <select id="filterQuadrant">
+                <option value="">Todas</option>
+                <option value="Hacer">Hacer</option>
+                <option value="Planificar">Planificar</option>
+                <option value="Delegar">Delegar</option>
+                <option value="Eliminar">Eliminar</option>
+              </select>
+            </label>
+
+            <label class="mini-field">
+              <span>Prioridad</span>
+              <select id="filterPriority">
+                <option value="">Todas</option>
+                <option value="5">5 · Crítica</option>
+                <option value="4">4 · Alta</option>
+                <option value="3">3 · Media</option>
+                <option value="2">2 · Baja</option>
+                <option value="1">1 · Mínima</option>
+              </select>
+            </label>
+
+            <label class="mini-field">
+              <span>Tarea</span>
+              <input id="filterTask" type="text" placeholder="Filtrar tarea..." />
+            </label>
+
+            <label class="mini-field">
+              <span>Fecha estimada</span>
+              <input id="filterDueDate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" />
+            </label>
+
+            <label class="mini-field full-span">
+              <span>Campo extra</span>
+              <input id="filterExtraField" type="text" placeholder="Nombre o contenido..." />
+            </label>
+          </div>
+
+          <div class="filters-actions">
+            <button class="btn-subtle" id="btnResetFilters" type="button">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div class="notes-list-meta" id="notesCount">Cargando notas...</div>
+        <ul class="notes-list" id="notesList" role="list"></ul>
+      </section>
+
+      <!-- Columna derecha: pestañas multitarea + visor de lectura -->
+      <section class="notes-viewer" aria-label="Visor de notas">
+        <div class="tabs-bar" id="tabsBar" role="tablist" aria-label="Notas abiertas"></div>
+
+        <div class="viewer-body" id="viewerBody">
+          <div class="empty-viewer" id="emptyViewer">
+            <p class="empty-title">Ninguna nota abierta</p>
+            <p class="empty-sub">Selecciona una nota en el listado o pulsa <strong>Nueva</strong> para crear una.</p>
+          </div>
+
+          <article class="note-reader" id="noteReader" hidden>
+            <header class="reader-header">
+              <div class="reader-heading">
+                <p class="eyebrow" id="readerMeta" hidden></p>
+                <h2 class="reader-title" id="readerTitle">Sin título</h2>
+              </div>
+
+              <div class="toolbar-actions">
+                <label class="reader-done-toggle" title="Marcar o desmarcar como realizada">
+                  <input id="readerCompleted" type="checkbox" />
+                  <span>Realizada</span>
+                </label>
+                <button class="btn-subtle" id="btnEditNote" type="button">Editar</button>
+                <button class="btn-danger" id="btnDeleteNote" type="button">Eliminar</button>
+              </div>
+            </header>
+
+            <section class="reader-fields" id="readerFields" aria-label="Datos de la nota"></section>
+
+            <section class="reader-section" id="readerExtraSection" hidden>
+              <h3>Campos adicionales</h3>
+              <div class="reader-extra-grid" id="readerExtraList"></div>
+            </section>
+
+            <section class="reader-section" id="readerBodySection" hidden>
+              <h3>Nota</h3>
+              <p class="reader-body" id="readerBody"></p>
+            </section>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Ventana emergente reutilizable: Crear / Editar nota -->
+  <div class="modal-backdrop" id="noteModalBackdrop" hidden>
+    <div
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <form class="modal-form" id="noteForm" novalidate>
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="modalEyebrow">Formulario</p>
+            <h2 id="modalTitle">Nueva nota</h2>
+          </div>
+          <button class="icon-close" id="btnCloseModal" type="button" aria-label="Cerrar ventana">×</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="sheet-grid">
+            <label class="field span-2">
+              <span>Título de la nota</span>
+              <input id="formTitle" type="text" placeholder="Ej. Revisión de línea Ceao1" required />
+            </label>
+
+            <label class="field">
+              <span>Demanda</span>
+              <select id="formDemand">
+                <option value="">Seleccionar...</option>
+                <option value="Dirección">Dirección</option>
+                <option value="Producción">Producción</option>
+                <option value="Logística">Logística</option>
+                <option value="Calidad">Calidad</option>
+                <option value="Financiero">Financiero</option>
+                <option value="Compras">Compras</option>
+                <option value="Comercial">Comercial</option>
+              </select>
+            </label>
+
+            <label class="field" id="formSubdemandWrap" hidden>
+              <span>Subclasificación de Producción</span>
+              <select id="formSubdemand" disabled>
+                <option value="">Seleccionar...</option>
+                <option value="Ceao1">Ceao1</option>
+                <option value="Ceao2">Ceao2</option>
+                <option value="Leyma">Leyma</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Proyectos">Proyectos</option>
+                <option value="Inversiones">Inversiones</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Clasificación</span>
+              <select id="formQuadrant">
+                <option value="Hacer">Hacer</option>
+                <option value="Planificar">Planificar</option>
+                <option value="Delegar">Delegar</option>
+                <option value="Eliminar">Eliminar</option>
+              </select>
+            </label>
+
+            <div class="field">
+              <span>Prioridad (1 mayor · 5 menor)</span>
+              <input id="formPriority" type="hidden" value="3" />
+              <div class="priority-scale" id="priorityScale" role="radiogroup" aria-label="Nivel de prioridad del 1 al 5">
+                <button type="button" class="priority-node" data-value="1" aria-label="Prioridad 1 (mayor)" title="1 · Mayor">
+                  <span class="priority-circle p1"></span>
+                  <small>1</small>
+                </button>
+                <button type="button" class="priority-node" data-value="2" aria-label="Prioridad 2" title="2 · Alta">
+                  <span class="priority-circle p2"></span>
+                  <small>2</small>
+                </button>
+                <button type="button" class="priority-node" data-value="3" aria-label="Prioridad 3" title="3 · Media">
+                  <span class="priority-circle p3"></span>
+                  <small>3</small>
+                </button>
+                <button type="button" class="priority-node" data-value="4" aria-label="Prioridad 4" title="4 · Baja">
+                  <span class="priority-circle p4"></span>
+                  <small>4</small>
+                </button>
+                <button type="button" class="priority-node" data-value="5" aria-label="Prioridad 5 (menor)" title="5 · Menor">
+                  <span class="priority-circle p5"></span>
+                  <small>5</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="formDueDate">Fecha estimada (dd/mm/aaaa)</label>
+              <input
+                id="formDueDate"
+                type="text"
+                inputmode="numeric"
+                placeholder="dd/mm/aaaa"
+                maxlength="10"
+                autocomplete="off"
+              />
+              <small class="field-error" id="formDueDateError" hidden></small>
+            </div>
+
+            <label class="field span-2">
+              <span>Tarea</span>
+              <input id="formTask" type="text" placeholder="Describe la acción concreta" />
+            </label>
+
+            <label class="field span-2">
+              <span>Cuerpo de la nota</span>
+              <textarea id="formBody" rows="5" placeholder="Escribe aquí los detalles..."></textarea>
+            </label>
+          </div>
+
+          <section class="extra-fields-section" aria-label="Campos adicionales">
+            <div class="extra-header">
+              <h3>Campos adicionales</h3>
+              <button class="btn-subtle" id="btnAddExtraField" type="button">+ Añadir campo</button>
+            </div>
+            <div class="extra-fields-list" id="extraFieldsList"></div>
+          </section>
+        </div>
+
+        <div class="modal-footer">
+          <span class="save-indicator" id="modalSaveState" aria-live="polite">Listo</span>
+          <div class="toolbar-actions">
+            <button class="btn-subtle" id="btnCancelModal" type="button">Cancelar</button>
+            <button class="btn-primary" id="btnSaveNote" type="submit">Guardar nota</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
