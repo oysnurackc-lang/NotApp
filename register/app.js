@@ -19,8 +19,7 @@ const profileStatusBox = document.getElementById('profileStatusBox');
 const cardInitials = document.getElementById('cardInitials');
 const cardName = document.getElementById('cardName');
 const cardEmail = document.getElementById('cardEmail');
-const cardSection = document.getElementById('cardSection');
-const cardFactory = document.getElementById('cardFactory');
+const cardMetaEmail = document.getElementById('cardMetaEmail');
 
 let authenticatedUser = null;
 
@@ -66,29 +65,17 @@ function getInitials(name) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function getSelectedRadioValue(name) {
-  const checked = profileForm.querySelector(`input[name="${name}"]:checked`);
-  return checked ? checked.value : '';
-}
-
 function syncLiveCard() {
   const rawName = fullNameInput.value.trim();
-  const section = getSelectedRadioValue('section');
-  const factory = getSelectedRadioValue('factory');
+  const email = authenticatedUser?.email || 'correo@outlook.com';
 
   cardInitials.textContent = getInitials(rawName || authenticatedUser?.displayName || 'NA');
-  cardName.textContent = rawName || 'Tu nombre y apellidos';
-  cardEmail.textContent = authenticatedUser?.email || 'correo@outlook.com';
-
-  cardSection.textContent = section || 'Sin seleccionar';
-  cardSection.classList.toggle('placeholder', !section);
-
-  cardFactory.textContent = factory || 'Sin seleccionar';
-  cardFactory.classList.toggle('placeholder', !factory);
+  cardName.textContent = rawName || 'Tu nombre';
+  cardEmail.textContent = email;
+  cardMetaEmail.textContent = email;
 }
 
 fullNameInput.addEventListener('input', syncLiveCard);
-profileForm.addEventListener('change', syncLiveCard);
 
 btnBackToVerify.addEventListener('click', () => {
   setPhase('verify');
@@ -122,25 +109,17 @@ btnOutlookRegister.addEventListener('click', async () => {
       throw new Error('MISSING_EMAIL');
     }
 
-    // Comprobar si ya existe un perfil completado para este usuario
     const profileDocRef = doc(db, 'users', user.uid, 'profile', 'data');
     const existingProfileSnap = await getDoc(profileDocRef);
 
-    if (existingProfileSnap.exists()) {
-      const existingData = existingProfileSnap.data();
-      const isComplete = Boolean(
-        existingData?.fullName && existingData?.section && existingData?.factory
+    if (existingProfileSnap.exists() && existingProfileSnap.data()?.fullName) {
+      await signOut(auth);
+      setBoxStatus(
+        verifyStatusBox,
+        `El correo ${user.email} ya tiene una cuenta registrada. Pulsa "Iniciar sesión" abajo para acceder.`,
+        'error'
       );
-
-      if (isComplete) {
-        await signOut(auth);
-        setBoxStatus(
-          verifyStatusBox,
-          `El correo ${user.email} ya tiene una cuenta registrada. Pulsa "Iniciar sesión" abajo para acceder.`,
-          'error'
-        );
-        return;
-      }
+      return;
     }
 
     authenticatedUser = user;
@@ -188,11 +167,9 @@ profileForm.addEventListener('submit', async (event) => {
   }
 
   const fullName = fullNameInput.value.trim();
-  const section = getSelectedRadioValue('section');
-  const factory = getSelectedRadioValue('factory');
 
-  if (!fullName || !section || !factory) {
-    setBoxStatus(profileStatusBox, 'Completa nombre y apellidos, sección y fábrica antes de registrar.', 'error');
+  if (!fullName) {
+    setBoxStatus(profileStatusBox, 'Escribe tu nombre antes de completar el registro.', 'error');
     return;
   }
 
@@ -209,8 +186,6 @@ profileForm.addEventListener('submit', async (event) => {
         uid: authenticatedUser.uid,
         email: authenticatedUser.email,
         fullName,
-        section,
-        factory,
         theme: window.NotAppTheme.get(),
         updatedAt: serverTimestamp(),
         ...(existingProfileSnap.exists() ? {} : { createdAt: serverTimestamp() })
